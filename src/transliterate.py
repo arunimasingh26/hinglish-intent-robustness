@@ -20,15 +20,15 @@ OVER = {}
 if os.path.exists('data/overrides.tsv'):
     for line in open('data/overrides.tsv', encoding='utf-8-sig'):
         parts = line.split()
-        if len(parts) == 2:
-            OVER[unicodedata.normalize('NFC', parts[0])] = parts[1]
+        if len(parts) >= 2:
+            OVER[unicodedata.normalize('NFC', parts[0])] = parts[1:]
 
 def spellings(engine, word):
     word = unicodedata.normalize('NFC', word)
-    human = LEX.get(word, [])
-    best = OVER.get(word) or (human[0] if human else cands(engine, word, 3)[0])
-    others = [s for s in (human or cands(engine, word, 3)) if s != best][:2]
-    return best, others or [best]
+    if word in OVER:
+        return OVER[word][0], OVER[word][1:] or OVER[word][:1]
+    forms = LEX.get(word) or cands(engine, word, 3)
+    return forms[0], forms[1:3] or forms[:1]
 
 def forward():
     engine = XlitEngine(src_script_type='indic', beam_width=10, rescore=False)

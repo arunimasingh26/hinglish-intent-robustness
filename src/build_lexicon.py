@@ -18,8 +18,12 @@ for line in open(root + 'romanized/hi.romanized.rejoined.aligned.cased_nopunct.t
     if len(parts) == 2:
         add(parts[0], parts[1], 1)
 
-lex = {w: [s for i, (s, n) in enumerate(c.most_common()) if i == 0 or n >= 2]
-       for w, c in counts.items()}
+lex = {}
+for w, c in counts.items():
+    top = c.most_common(1)[0][1]
+    lex[w] = [s for i, (s, n) in enumerate(c.most_common())
+              if i == 0 or (n >= 2 and n >= 0.1 * top)]
+    
 json.dump(lex, open('data/dakshina_hi.json', 'w', encoding='utf-8'), ensure_ascii=False)
 for w in ['को', 'दो', 'कर', 'बंद', 'है', 'में']:
     print(w, lex.get(w))
