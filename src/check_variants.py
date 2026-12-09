@@ -1,6 +1,7 @@
 import json, os, random, re, sys, unicodedata
 sys.path.insert(0, 'src')
 from common import read_jsonl
+sys.stdout.reconfigure(encoding='utf-8')
 
 DEVA = re.compile('[\u0900-\u097F]')
 LATIN = re.compile('[A-Za-z]')
